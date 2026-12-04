@@ -1,5 +1,6 @@
 /*
  * Copyright 2022 Olov McKie
+ * Copyright 2026 Uppsala University Library
  *
  * This file is part of Cora.
  *
@@ -33,6 +34,7 @@ public class UploaderSpy implements Uploader {
 	public UploaderSpy() {
 		MCR.useMRV(MRV);
 		MRV.setDefaultReturnValuesSupplier("upload", DataRecordSpy::new);
+		MRV.setDefaultReturnValuesSupplier("internalUpload", DataRecordSpy::new);
 	}
 
 	@Override
@@ -40,5 +42,12 @@ public class UploaderSpy implements Uploader {
 			String fileName) {
 		return (DataRecord) MCR.addCallAndReturnFromMRV("authToken", authToken, "type", type, "id",
 				id, "inputStream", inputStream, "fileName", fileName);
+	}
+
+	@Override
+	public DataRecord internalUpload(String userId, String type, String id, InputStream inputStream,
+			String representation) {
+		return (DataRecord) MCR.addCallAndReturnFromMRV("userId", userId, "type", type, "id", id,
+				"inputStream", inputStream, "representation", representation);
 	}
 }
