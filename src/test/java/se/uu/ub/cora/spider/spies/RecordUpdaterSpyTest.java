@@ -1,6 +1,6 @@
 /*
  * Copyright 2022 Olov McKie
- * Copyright 2022 Uppsala University Library
+ * Copyright 2022, 2026 Uppsala University Library
  *
  * This file is part of Cora.
  *
@@ -26,6 +26,7 @@ import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 
 import se.uu.ub.cora.data.DataRecord;
+import se.uu.ub.cora.data.DataRecordGroup;
 import se.uu.ub.cora.data.spies.DataRecordGroupSpy;
 import se.uu.ub.cora.data.spies.DataRecordSpy;
 import se.uu.ub.cora.testutils.mcr.MethodCallRecorder;
@@ -39,32 +40,33 @@ public class RecordUpdaterSpyTest {
 	RecordUpdaterSpy recordUpdater;
 	private MCRSpy MCRSpy;
 	private MethodCallRecorder mcrForSpy;
+	private DataRecordGroup recordGroup;
 
 	@BeforeMethod
 	public void beforeMethod() {
 		MCRSpy = new MCRSpy();
 		mcrForSpy = MCRSpy.MCR;
 		recordUpdater = new RecordUpdaterSpy();
+		recordGroup = new DataRecordGroupSpy();
 	}
 
 	@Test
-	public void testMakeSureSpyHelpersAreSetUp() throws Exception {
+	public void testMakeSureSpyHelpersAreSetUp() {
 		assertTrue(recordUpdater.MCR instanceof MethodCallRecorder);
 		assertTrue(recordUpdater.MRV instanceof MethodReturnValues);
 		assertSame(recordUpdater.MCR.onlyForTestGetMRV(), recordUpdater.MRV);
 	}
 
 	@Test
-	public void testDefaultUpdateRecord() throws Exception {
+	public void testDefaultUpdateRecord() {
 		assertTrue(recordUpdater.updateRecord("authToken", "type", "id",
-				null) instanceof DataRecordSpy);
+				recordGroup) instanceof DataRecordSpy);
 	}
 
 	@Test
-	public void testUpdateRecord() throws Exception {
+	public void testUpdateRecord() {
 		recordUpdater.MCR = MCRSpy;
 		MCRSpy.MRV.setDefaultReturnValuesSupplier(ADD_CALL_AND_RETURN_FROM_MRV, DataRecordSpy::new);
-		DataRecordGroupSpy recordGroup = new DataRecordGroupSpy();
 
 		DataRecord retunedValue = recordUpdater.updateRecord("authToken", "type", "id",
 				recordGroup);
@@ -73,7 +75,19 @@ public class RecordUpdaterSpyTest {
 		mcrForSpy.assertParameter(ADD_CALL_AND_RETURN_FROM_MRV, 0, "authToken", "authToken");
 		mcrForSpy.assertParameter(ADD_CALL_AND_RETURN_FROM_MRV, 0, "type", "type");
 		mcrForSpy.assertParameter(ADD_CALL_AND_RETURN_FROM_MRV, 0, "id", "id");
+		mcrForSpy.assertParameter(ADD_CALL_AND_RETURN_FROM_MRV, 0, "recordGroup", recordGroup);
 		mcrForSpy.assertReturn(ADD_CALL_AND_RETURN_FROM_MRV, 0, retunedValue);
+	}
+
+	@Test
+	public void testInternalUpdateRecord() {
+		recordUpdater.MCR = MCRSpy;
+
+		recordUpdater.internalUpdateRecord("userId", recordGroup);
+
+		mcrForSpy.assertMethodWasCalled(ADD_CALL);
+		mcrForSpy.assertParameter(ADD_CALL, 0, "userId", "userId");
+		mcrForSpy.assertParameter(ADD_CALL, 0, "recordGroup", recordGroup);
 	}
 
 }
