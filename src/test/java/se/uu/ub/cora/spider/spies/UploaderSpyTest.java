@@ -30,6 +30,8 @@ import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 
 import se.uu.ub.cora.data.DataRecord;
+import se.uu.ub.cora.data.DataRecordGroup;
+import se.uu.ub.cora.data.spies.DataRecordGroupSpy;
 import se.uu.ub.cora.data.spies.DataRecordSpy;
 import se.uu.ub.cora.testutils.mcr.MethodCallRecorder;
 import se.uu.ub.cora.testutils.mrv.MethodReturnValues;
@@ -85,15 +87,16 @@ public class UploaderSpyTest {
 	@Test
 	public void testDefaultInternalUpload() {
 		assertTrue(uploader.internalUpload("userId", "type", "id", inputStream,
-				"representation") instanceof DataRecordSpy);
+				"representation") instanceof DataRecordGroupSpy);
 	}
 
 	@Test
 	public void testInternalUpload() {
 		uploader.MCR = MCRSpy;
-		MCRSpy.MRV.setDefaultReturnValuesSupplier(ADD_CALL_AND_RETURN_FROM_MRV, DataRecordSpy::new);
+		MCRSpy.MRV.setDefaultReturnValuesSupplier(ADD_CALL_AND_RETURN_FROM_MRV,
+				DataRecordGroupSpy::new);
 
-		DataRecord retunedValue = uploader.internalUpload("userId", "type", "id", inputStream,
+		DataRecordGroup retunedValue = uploader.internalUpload("userId", "type", "id", inputStream,
 				"representation");
 
 		mcrForSpy.assertMethodWasCalled(ADD_CALL_AND_RETURN_FROM_MRV);
